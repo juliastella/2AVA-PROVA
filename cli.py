@@ -1,5 +1,10 @@
 from controle import ControleAcademico
-from exceptions import MatriculaDuplicadaError, TurmaLotadaError
+from exceptions import (
+    MatriculaDuplicadaError,
+    NotaInvalidaError,
+    RegistroNaoEncontradoError,
+    TurmaLotadaError,
+)
 
 
 def listar_alunos(controle: ControleAcademico) -> None:
@@ -12,7 +17,7 @@ def listar_alunos(controle: ControleAcademico) -> None:
 def listar_turmas(controle: ControleAcademico) -> None:
     print("\nTurmas:")
     for turma in controle.turmas:
-        total = len(turma.alunos)
+        total = len(turma.matriculas)
         print(
             f"- {turma.codigo}: {turma.disciplina.nome} | "
             f"Prof. {turma.professor.nome} | "
@@ -30,7 +35,8 @@ def executar() -> None:
             "2. Matricular aluno em turma\n"
             "3. Lançar nota\n"
             "4. Listar turmas\n"
-            "5. Sair"
+            "5. Registrar frequência\n"
+            "6. Sair"
         )
         opcao = input("Escolha uma opção: ").strip()
 
@@ -42,7 +48,11 @@ def executar() -> None:
             try:
                 controle.matricular_aluno(matricula, codigo_turma)
                 print("Aluno matriculado com sucesso.")
-            except (ValueError, MatriculaDuplicadaError, TurmaLotadaError) as erro:
+            except (
+                MatriculaDuplicadaError,
+                TurmaLotadaError,
+                RegistroNaoEncontradoError,
+            ) as erro:
                 print(f"Não foi possível matricular: {erro}")
         elif opcao == "3":
             matricula = input("Matrícula do aluno: ").strip()
@@ -50,12 +60,30 @@ def executar() -> None:
                 nota = float(input("Nota (0 a 10): ").strip())
                 controle.lancar_nota(matricula, nota)
                 print("Nota lançada com sucesso.")
-            except ValueError as erro:
+            except (
+                NotaInvalidaError,
+                RegistroNaoEncontradoError,
+                ValueError,
+            ) as erro:
                 print(f"Não foi possível lançar a nota: {erro}")
         elif opcao == "4":
             listar_turmas(controle)
         elif opcao == "5":
+            matricula = input("Matrícula do aluno: ").strip()
+            codigo_turma = input("Código da turma: ").strip()
+            presenca = input("Presente? (s/n): ").strip().lower()
+            if presenca not in {"s", "n"}:
+                print("Informe 's' para sim ou 'n' para não.")
+                continue
+            try:
+                controle.lancar_frequencia(
+                    matricula, codigo_turma, presenca == "s"
+                )
+                print("Frequência registrada com sucesso.")
+            except RegistroNaoEncontradoError as erro:
+                print(f"Não foi possível registrar a frequência: {erro}")
+        elif opcao == "6":
             print("Até logo!")
             break
         else:
-            print("Opção inválida. Escolha um número de 1 a 5.")
+            print("Opção inválida. Escolha um número de 1 a 6.")

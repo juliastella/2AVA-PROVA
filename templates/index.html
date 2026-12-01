@@ -17,10 +17,13 @@
   </head>
   <body>
     <header class="hero text-white py-4">
-      <div class="container">
-        <p class="text-uppercase small mb-1">Painel de gestão</p>
-        <h1 class="h2 mb-1">Secretaria Escolar</h1>
-        <p class="mb-0 text-white-50">Acompanhe alunos, turmas e notas.</p>
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <p class="text-uppercase small mb-1">Painel de gestão</p>
+          <h1 class="h2 mb-1">Secretaria Escolar</h1>
+          <p class="mb-0 text-white-50">Acompanhe alunos, turmas e notas.</p>
+        </div>
+        <a class="btn btn-light" href="{{ url_for('exportar_csv') }}">Baixar relatório CSV</a>
       </div>
     </header>
 
@@ -110,11 +113,51 @@
 
       <section class="card mb-4">
         <div class="card-body p-4">
-          <h2 class="h5 section-title mb-3">Alunos</h2>
+          <h2 class="h5 section-title mb-3">Registrar frequência</h2>
+          <form action="{{ url_for('lancar_frequencia') }}" method="post" class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="aluno_frequencia" class="form-label">Aluno</label>
+              <select class="form-select" id="aluno_frequencia" name="matricula" required>
+                <option value="">Selecione um aluno</option>
+                {% for aluno in alunos %}
+                  <option value="{{ aluno.matricula }}">{{ aluno.nome }} — {{ aluno.matricula }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="turma_frequencia" class="form-label">Turma</label>
+              <select class="form-select" id="turma_frequencia" name="codigo_turma" required>
+                <option value="">Selecione uma turma</option>
+                {% for turma in turmas %}
+                  <option value="{{ turma.codigo }}">{{ turma.codigo }} — {{ turma.disciplina.nome }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="presente" class="form-label">Frequência</label>
+              <select class="form-select" id="presente" name="presente" required>
+                <option value="">Selecione</option>
+                <option value="sim">Presente</option>
+                <option value="nao">Ausente</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-primary w-100" type="submit">Registrar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 section-title mb-0">Alunos</h2>
+            <a class="btn btn-outline-success btn-sm" href="{{ url_for('exportar_csv') }}">Exportar CSV</a>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
-                <tr><th>Nome</th><th>Matrícula</th><th>Notas</th></tr>
+                <tr><th>Nome</th><th>Matrícula</th><th>Notas</th><th>Situação</th></tr>
               </thead>
               <tbody>
                 {% for aluno in alunos %}
@@ -122,6 +165,7 @@
                     <td>{{ aluno.nome }}</td>
                     <td>{{ aluno.matricula }}</td>
                     <td>{{ aluno.notas|join(", ") if aluno.notas else "Sem notas" }}</td>
+                    <td>{{ aluno.verificar_situacao() }}</td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -136,15 +180,30 @@
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
-                <tr><th>Turma</th><th>Disciplina</th><th>Professor</th><th>Vagas ocupadas</th></tr>
+                <tr><th>Turma</th><th>Curso</th><th>Disciplina</th><th>Professor</th><th>Vagas ocupadas</th><th>Frequência</th></tr>
               </thead>
               <tbody>
                 {% for turma in turmas %}
                   <tr>
                     <td>{{ turma.codigo }}</td>
+                    <td>{{ turma.disciplina.curso.nome }}</td>
                     <td>{{ turma.disciplina.nome }}</td>
                     <td>{{ turma.professor.nome }}</td>
                     <td>{{ turma.alunos|length }} / {{ turma.limite_vagas }}</td>
+                    <td>
+                      {% for registro in turma.matriculas %}
+                        <div>
+                          {{ registro.aluno.nome }}:
+                          {% if registro.percentual_frequencia is not none %}
+                            {{ "%.1f"|format(registro.percentual_frequencia) }}%
+                          {% else %}
+                            sem registros
+                          {% endif %}
+                        </div>
+                      {% else %}
+                        Sem matrículas
+                      {% endfor %}
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>

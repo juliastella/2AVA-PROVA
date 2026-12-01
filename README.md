@@ -14,8 +14,10 @@ python3 -m venv .venv
 ```
 
 Abra `http://127.0.0.1:5000` no navegador. A interface Bootstrap permite
-consultar alunos e turmas, matricular alunos e lançar notas. O Bootstrap é
-carregado por CDN, então a formatação visual requer conexão com a internet.
+consultar alunos e turmas, matricular alunos, lançar notas, registrar frequência
+e baixar um relatório CSV. Os dados ficam em memória e são reiniciados ao
+encerrar o programa. O Bootstrap é carregado por CDN, então a formatação visual
+requer conexão com a internet.
 
 ## Menu de terminal
 
